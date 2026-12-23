@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ข้อมูลเกม - Tankoon Games</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap" id="main"></main>
+
+<script src="games.js"></script>
+<script>
+const id=+new URLSearchParams(location.search).get("id");
+const g=GAMES.find(x=>x.id===id);
+const main=document.getElementById("main");
+
+if(!g){
+  document.title="ไม่พบเกม - Tankoon Games";
+  main.innerHTML='<p class="empty">ไม่พบเกมนี้ <a href="index.html#all">กลับไปดูเกมทั้งหมด</a></p>';
+}else{
+  document.title=g.n+" - Tankoon Games";
+  const t=encodeURIComponent(g.n);
+  const plat=[];
+  if(g.p.includes("s"))plat.push("PC (Steam)");
+  if(g.p.includes("e"))plat.push("PC (Epic Games)");
+  if(g.p.includes("m"))plat.push("มือถือ");
+  if(!g.p)plat.push("PC");
+
+  const links=[];
+  if(g.u)links.push(`<a class="btn alt" href="${esc(g.u)}" target="_blank" rel="noopener">เว็บไซต์ทางการ</a>`);
+  if(g.p.includes("s"))links.push(`<a class="btn" href="https://store.steampowered.com/search/?term=${t}" target="_blank" rel="noopener">ดาวน์โหลดบน Steam</a>`);
+  if(g.p.includes("e"))links.push(`<a class="btn" href="https://store.epicgames.com/browse?q=${t}" target="_blank" rel="noopener">ดาวน์โหลดบน Epic Games</a>`);
+  if(g.p.includes("m"))links.push(`<a class="btn" href="https://play.google.com/store/search?q=${t}&c=apps" target="_blank" rel="noopener">ดาวน์โหลดบน Google Play</a>`);
+
+  const same=GAMES.filter(x=>x.g===g.g&&x.id!==g.id).slice(0,4);
+  main.innerHTML=`
+  <p style="margin:22px 0 0"><a href="index.html?cat=${g.g}#all">&larr; กลับไปหน้าเกมประเภท ${esc(GENRES[g.g])}</a></p>
+  <section class="detail">
+    ${cover(g)}
+    <div>
+      <h1>${esc(g.n)}</h1>
+      <a class="badge" href="index.html?cat=${g.g}#all">${esc(GENRES[g.g])}</a>
+      <p style="font-size:18px">${esc(g.t)}</p>
+      <table class="facts">
+        <tr><th>ปีที่เปิดตัว</th><td>${esc(g.y)}</td></tr>
+        <tr><th>ผู้พัฒนา</th><td>${esc(g.d)}</td></tr>
+        <tr><th>แพลตฟอร์ม</th><td>${esc(plat.join(", "))}</td></tr>
+        <tr><th>ประเภท</th><td>${esc(GENRES[g.g])}</td></tr>
+      </table>
+    </div>
+  </section>
+  <h2 style="margin-top:20px">ดาวน์โหลดเกม</h2>
+  <div class="dl">${links.join("")||'<span class="note">ดูวิธีรับเกมได้ที่เว็บไซต์ทางการ</span>'}</div>
+  <p class="note">ปุ่มดาวน์โหลดจะพาไปหน้าค้นหาของร้านค้าทางการ กรุณาเลือกเกมที่ตรงชื่อ และตรวจสอบราคาก่อนซื้อ บางเกมเล่นฟรี บางเกมต้องซื้อ</p>
+  ${same.length?`<h2>เกมประเภทเดียวกัน</h2><div class="grid">${same.map(x=>`<a class="card" href="game.html?id=${x.id}">${cover(x)}<div class="info"><h3>${esc(x.n)}</h3><p>${esc(x.y)}</p></div></a>`).join("")}</div>`:""}`;
+}
+</script>
+</body>
+</html>
