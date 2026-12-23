@@ -7,9 +7,11 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="aura"></div>
 <main class="wrap" id="main"></main>
 
 <script src="games.js"></script>
+<script src="extra.js"></script>
 <script>
 const id=+new URLSearchParams(location.search).get("id");
 const g=GAMES.find(x=>x.id===id);
@@ -20,6 +22,8 @@ if(!g){
   main.innerHTML='<p class="empty">ไม่พบเกมนี้ <a href="index.html#all">กลับไปดูเกมทั้งหมด</a></p>';
 }else{
   document.title=g.n+" - Tankoon Games";
+  document.documentElement.style.setProperty("--c",g.c||"#2f6bff");
+  const bs="btn b-"+(g.s||"px");
   const t=encodeURIComponent(g.n);
   const plat=[];
   if(g.p.includes("s"))plat.push("PC (Steam)");
@@ -28,11 +32,12 @@ if(!g){
   if(!g.p)plat.push("PC");
 
   const links=[];
-  if(g.u)links.push(`<a class="btn alt" href="${esc(g.u)}" target="_blank" rel="noopener">เว็บไซต์ทางการ</a>`);
-  if(g.p.includes("s"))links.push(`<a class="btn" href="https://store.steampowered.com/search/?term=${t}" target="_blank" rel="noopener">ดาวน์โหลดบน Steam</a>`);
-  if(g.p.includes("e"))links.push(`<a class="btn" href="https://store.epicgames.com/browse?q=${t}" target="_blank" rel="noopener">ดาวน์โหลดบน Epic Games</a>`);
-  if(g.p.includes("m"))links.push(`<a class="btn" href="https://play.google.com/store/search?q=${t}&c=apps" target="_blank" rel="noopener">ดาวน์โหลดบน Google Play</a>`);
+  if(g.u)links.push(`<a class="${bs}" href="${esc(g.u)}" target="_blank" rel="noopener">เว็บไซต์ทางการ</a>`);
+  if(g.p.includes("s"))links.push(`<a class="${bs}" href="https://store.steampowered.com/search/?term=${t}" target="_blank" rel="noopener">ดาวน์โหลดบน Steam</a>`);
+  if(g.p.includes("e"))links.push(`<a class="${bs}" href="https://store.epicgames.com/browse?q=${t}" target="_blank" rel="noopener">ดาวน์โหลดบน Epic Games</a>`);
+  if(g.p.includes("m"))links.push(`<a class="${bs}" href="https://play.google.com/store/search?q=${t}&c=apps" target="_blank" rel="noopener">ดาวน์โหลดบน Google Play</a>`);
 
+  const modes=(g.m||"").split("").map(k=>MODE_IC[k]+" "+MODES[k]).join(" / ");
   const same=GAMES.filter(x=>x.g===g.g&&x.id!==g.id).slice(0,4);
   main.innerHTML=`
   <p style="margin:22px 0 0"><a href="index.html?cat=${g.g}#all">&larr; กลับไปหน้าเกมประเภท ${esc(GENRES[g.g])}</a></p>
@@ -40,20 +45,25 @@ if(!g){
     ${cover(g)}
     <div>
       <h1>${esc(g.n)}</h1>
-      <a class="badge" href="index.html?cat=${g.g}#all">${esc(GENRES[g.g])}</a>
+      <a class="badge" href="index.html?cat=${g.g}#all">${ICONS[g.g]} ${esc(GENRES[g.g])}</a>
       <p style="font-size:18px">${esc(g.t)}</p>
       <table class="facts">
         <tr><th>ปีที่เปิดตัว</th><td>${esc(g.y)}</td></tr>
         <tr><th>ผู้พัฒนา</th><td>${esc(g.d)}</td></tr>
         <tr><th>แพลตฟอร์ม</th><td>${esc(plat.join(", "))}</td></tr>
+        <tr><th>โหมดการเล่น</th><td>${esc(modes||"-")}</td></tr>
+        <tr><th>ราคา</th><td>${esc(PRICES[g.pr]||"-")}</td></tr>
         <tr><th>ประเภท</th><td>${esc(GENRES[g.g])}</td></tr>
       </table>
     </div>
   </section>
-  <h2 style="margin-top:20px">ดาวน์โหลดเกม</h2>
+  ${g.h?`<h2 style="margin-top:20px">จุดเด่น</h2>
+  <ul class="hl">${g.h.map(x=>`<li>✦ ${esc(x)}</li>`).join("")}</ul>
+  <p class="fit"><b>เหมาะกับ:</b> ${esc(g.f)}</p>`:""}
+  <h2>ดาวน์โหลดเกม</h2>
   <div class="dl">${links.join("")||'<span class="note">ดูวิธีรับเกมได้ที่เว็บไซต์ทางการ</span>'}</div>
-  <p class="note">ปุ่มดาวน์โหลดจะพาไปหน้าค้นหาของร้านค้าทางการ กรุณาเลือกเกมที่ตรงชื่อ และตรวจสอบราคาก่อนซื้อ บางเกมเล่นฟรี บางเกมต้องซื้อ</p>
-  ${same.length?`<h2>เกมประเภทเดียวกัน</h2><div class="grid">${same.map(x=>`<a class="card" href="game.html?id=${x.id}">${cover(x)}<div class="info"><h3>${esc(x.n)}</h3><p>${esc(x.y)}</p></div></a>`).join("")}</div>`:""}`;
+  <p class="note">ปุ่มดาวน์โหลดจะพาไปหน้าค้นหาของร้านค้าทางการ กรุณาเลือกเกมที่ตรงชื่อ และตรวจสอบราคาก่อนซื้อ</p>
+  ${same.length?`<h2>เกมประเภทเดียวกัน</h2><div class="grid">${same.map(card).join("")}</div>`:""}`;
 }
 </script>
 </body>

@@ -27,6 +27,7 @@
 </main>
 
 <script src="games.js"></script>
+<script src="extra.js"></script>
 <script>
 let cur=new URLSearchParams(location.search).get("cat")||"";
 if(!GENRES[cur])cur="";
@@ -35,12 +36,11 @@ const chips=document.getElementById("chips"),grid=document.getElementById("grid"
 function draw(){
   const cnt=k=>GAMES.filter(g=>!k||g.g===k).length;
   chips.innerHTML=[["","ทั้งหมด"],...Object.entries(GENRES)].map(([k,v])=>
-    `<button class="chip${k===cur?" on":""}" data-k="${k}">${esc(v)} <small>${cnt(k)}</small></button>`).join("");
+    `<button class="chip${k===cur?" on":""}" data-k="${k}">${k?ICONS[k]+" ":""}${esc(v)} <small>${cnt(k)}</small></button>`).join("");
   const s=q.value.trim().toLowerCase();
   const list=GAMES.filter(g=>(!cur||g.g===cur)&&(!s||g.n.toLowerCase().includes(s)));
   ttl.textContent=cur?"เกมประเภท "+GENRES[cur]:"เกมทั้งหมด";
-  grid.innerHTML=list.length?list.map(g=>`<a class="card" href="game.html?id=${g.id}">${cover(g)}
-    <div class="info"><h3>${esc(g.n)}</h3><p>${esc(GENRES[g.g])} · ${esc(g.y)}</p></div></a>`).join("")
+  grid.innerHTML=list.length?list.map(card).join("")
     :'<p class="empty">ไม่พบเกมที่ค้นหา ลองพิมพ์ชื่อใหม่หรือเลือกประเภทอื่น</p>';
 }
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cur=b.dataset.k;draw();document.getElementById("all").scrollIntoView()});

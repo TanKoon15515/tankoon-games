@@ -108,9 +108,9 @@ const GAMES=RAW.trim().split("\n").map((l,i)=>{const[n,g,y,d,p,t,u]=l.split("|")
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cover=g=>{const ini=g.n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||g.n[0];
-return `<div class="cover" style="--h:${HUE[g.g]}"><span>${esc(ini)}</span></div>`};
+return `<div class="cover" style="--c:${g.c||"#2f6bff"}"><i class="ic">${typeof ICONS!=="undefined"?ICONS[g.g]:""}</i><span>${esc(ini)}</span></div>`};
 
 document.head.insertAdjacentHTML("beforeend",'<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">');
 document.body.insertAdjacentHTML("afterbegin",`<header class="top"><div class="wrap"><a class="logo" href="index.html">TANKOON GAMES</a>
 <nav><a href="index.html">หน้าแรก</a><a href="index.html#types">ประเภทเกม</a><a href="index.html#all">เกมทั้งหมด</a></nav></div></header>`);
-document.body.insertAdjacentHTML("beforeend",`<footer><div class="wrap">ข้อมูลเกมจัดทำเพื่อแนะนำเท่านั้น ชื่อและเครื่องหมายการค้าเป็นของเจ้าของเกมนั้นๆ</div></footer>`);
+document.body.insertAdjacentHTML("beforeend",`<footer><div class="wrap">ข้อมูลเกมจัดทำเพื่อแนะนำเท่านั้น ชื่อและเครื่องหมายการค้าเป็นของเจ้าของเกมนั้นๆ ราคาและเงื่อนไขอาจเปลี่ยนแปลง โปรดตรวจสอบที่ร้านค้าทางการ</div></footer>`);
